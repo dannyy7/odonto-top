@@ -2,7 +2,12 @@ import styles from "./ModalCriarConsulta.module.css";
 import { useEffect, useState } from "react";
 import { supabase } from "../services/supabaseCliente";
 
-export default function ModalCriarConsulta({ aberto, fechar }) {
+export default function ModalCriarConsulta({
+  aberto,
+  fechar,
+  atualizarConsultas,
+  dataInicial
+}) {
 
   const [pacientes, setPacientes] = useState([]);
   const [dentistas, setDentistas] = useState([]);
@@ -26,6 +31,19 @@ export default function ModalCriarConsulta({ aberto, fechar }) {
   buscarDentistas();
   buscarProcedimentos();
   }, []);
+
+  useEffect(() => {
+    if (!aberto || !dataInicial) return;
+
+    const [anoInicial, mesInicial, diaInicial] = dataInicial
+      .split("-")
+      .map(Number);
+
+    setDia(diaInicial);
+    setMes(mesInicial);
+    setAno(anoInicial);
+
+  }, [aberto, dataInicial]);
 
   async function buscarPacientes() {
 
@@ -93,10 +111,61 @@ async function buscarProcedimentos() {
   setProcedimentos(data);
 }
 
+
 async function salvarConsulta() {
 
-  const dataHora =
-    `${ano}-${String(mes).padStart(2,"0")}-${String(dia).padStart(2,"0")} ${hora}:${minuto}:00`;
+  if (!pacienteSelecionado || !dentistaSelecionado || !procedimentoSelecionado) {
+    alert("Preencha todos os campos antes de salvar.");
+    return;
+  }
+
+  const dataHora = new Date(
+    Number(ano),
+    Number(mes) - 1,
+    Number(dia),
+    Number(hora),
+    Number(minuto),
+    0
+  ).toISOString();
+
+  // Verifica se o paciente já possui consulta nesse horário
+  const { data: conflitoPaciente, error: erroPaciente } = await supabase
+    .from("consulta")
+    .select("idConsulta")
+    .eq("dataHora", dataHora)
+    .eq("idPacienteConsulta", pacienteSelecionado)
+    .limit(1);
+
+  if (erroPaciente) {
+    console.log(erroPaciente);
+    alert("Erro ao verificar disponibilidade do paciente.");
+    return;
+  }
+
+  // Verifica se o dentista já possui consulta nesse horário
+  const { data: conflitoDentista, error: erroDentista } = await supabase
+    .from("consulta")
+    .select("idConsulta")
+    .eq("dataHora", dataHora)
+    .eq("idFuncionarioConsulta", dentistaSelecionado)
+    .limit(1);
+
+  if (erroDentista) {
+    console.log(erroDentista);
+    alert("Erro ao verificar disponibilidade do dentista.");
+    return;
+  }
+
+  // Impede o cadastro caso exista conflito
+  if (conflitoPaciente.length > 0) {
+    alert("Este paciente já possui uma consulta nesse dia e horário!");
+    return;
+  }
+
+  if (conflitoDentista.length > 0) {
+    alert("Este dentista já possui uma consulta nesse dia e horário!");
+    return;
+  }
 
   // Salva a consulta
   const { data: consulta, error } = await supabase
@@ -119,26 +188,23 @@ async function salvarConsulta() {
 
   // Salva o procedimento da consulta
   const { error: erroProcedimento } = await supabase
-  .from("consultaProcedimento")
-  .insert({
-    idConsulProc: consulta.idConsulta,
-    idProcConsul: procedimentoSelecionado
-  });
+    .from("consultaProcedimento")
+    .insert({
+      idConsulProc: consulta.idConsulta,
+      idProcConsul: procedimentoSelecionado
+    });
 
   if (erroProcedimento) {
     console.log(erroProcedimento);
-    console.log(erroProcedimento.message);
-    console.log(erroProcedimento.details);
-    console.log(erroProcedimento.hint);
-    console.log(erroProcedimento.code);
     alert("Erro ao salvar procedimento");
     return;
   }
 
-  alert("Consulta criada!");
+  await atualizarConsultas();
 
   fechar();
 }
+
 
 function adicionarProcedimento(e) {
 

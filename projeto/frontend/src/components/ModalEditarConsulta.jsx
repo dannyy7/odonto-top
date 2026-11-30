@@ -60,8 +60,14 @@ export default function ModalEditarConsulta({
 
     async function salvarEdicao() {
 
-        const dataHora =
-            `${ano}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")} ${hora}:${minuto}:00`;
+        const dataHora = new Date(
+            Number(ano),
+            Number(mes) - 1,
+            Number(dia),
+            Number(hora),
+            Number(minuto),
+            0
+        ).toISOString();
 
         const { error } = await supabase
             .from("consulta")
@@ -89,7 +95,6 @@ export default function ModalEditarConsulta({
             return;
         }
 
-        alert("Consulta atualizada!");
         await atualizarConsultas();
         fechar();
     }

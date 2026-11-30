@@ -20,23 +20,29 @@ export default function Agenda() {
 }, []);
 
 async function buscarConsultas() {
-
   try {
-
-    const resposta = await fetch(
-      "http://localhost:3001/consultas"
-    );
+    const resposta = await fetch("http://localhost:3001/consultas");
 
     const dados = await resposta.json();
+
+    if (!resposta.ok) {
+      console.error("Erro ao buscar consultas:", dados);
+      setConsultas([]);
+      return;
+    }
+
+    if (!Array.isArray(dados)) {
+      console.error("Resposta inesperada:", dados);
+      setConsultas([]);
+      return;
+    }
 
     setConsultas(dados);
 
   } catch (erro) {
-
-    console.log(erro);
-
+    console.error("Erro na requisição:", erro);
+    setConsultas([]);
   }
-
 }
 
   const ano = dataAtual.getFullYear();
@@ -233,6 +239,8 @@ async function buscarConsultas() {
           <ModalCriarConsulta
               aberto={modalCriarConsulta}
               fechar={() => setModalCriarConsulta(false)}
+              atualizarConsultas={buscarConsultas}
+              dataInicial={`${ano}-${String(mes + 1).padStart(2, "0")}-${String(diaSelecionado).padStart(2, "0")}`}
           />
           <ModalConsulta
               aberto={modalConsulta}

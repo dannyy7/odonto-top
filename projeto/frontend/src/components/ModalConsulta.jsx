@@ -14,28 +14,40 @@ export default function ModalConsulta({
 
     if (!aberto || !consulta) return null;
 
+    
     async function cancelarConsulta() {
+        const confirmar = window.confirm(
+            "Tem certeza que deseja excluir esta consulta do histórico?"
+        );
 
-        const { data, error } = await supabase
-            .from("consulta")
-            .update({
-                status: "Cancelada"
-            })
-            .eq("idConsulta", consulta.idConsulta)
-            .select();
+        if (!confirmar) return;
 
-        console.log("DATA:", data);
-        console.log("ERROR:", error);
+        try {
+            const resposta = await fetch(
+                `http://localhost:3001/consultas/${consulta.idConsulta}`,
+                {
+                    method: "DELETE"
+                }
+            );
 
-        if (error) {
+            const resultado = await resposta.json();
+
+            if (!resposta.ok) {
+                throw new Error(
+                    resultado.erro || "Não foi possível excluir a consulta."
+                );
+            }
+
+
+            await atualizarConsultas();
+            fechar();
+
+        } catch (error) {
+            console.error("Erro ao excluir consulta:", error);
             alert(error.message);
-            return;
         }
-
-        alert("Consulta cancelada!");
-        await atualizarConsultas();
-        fechar();
     }
+
 
     async function concluirConsulta() {
 
