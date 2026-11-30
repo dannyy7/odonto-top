@@ -91,4 +91,6 @@ export const excluirTratamento = async (req, res) => {
 
   }
 
+  
+
 };

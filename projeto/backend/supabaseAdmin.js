@@ -6,22 +6,23 @@ import { createClient } from "@supabase/supabase-js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-dotenv.config({
-  path: path.join(__dirname, "../frontend/.env")
-});
+// 1º tenta o .env do backend, 2º o do frontend (o dotenv não sobrescreve
+// variáveis que já foram carregadas)
+dotenv.config({ path: path.join(__dirname, ".env") });
+dotenv.config({ path: path.join(__dirname, "../frontend/.env") });
 
-const supabaseUrl = process.env.VITE_SUPABASE_URL;
+const supabaseUrl =
+  process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 console.log("SUPABASE URL:", supabaseUrl);
-console.log(
-  "SERVICE ROLE EXISTE:",
-  !!supabaseServiceRoleKey
-);
-console.log(
-  "SERVICE ROLE COMEÇA COM:",
-  supabaseServiceRoleKey?.substring(0, 10)
-);  
+console.log("SERVICE ROLE EXISTE:", !!supabaseServiceRoleKey);
+
+if (!supabaseUrl || !supabaseServiceRoleKey) {
+  throw new Error(
+    "Faltam variáveis no .env: SUPABASE_URL (ou VITE_SUPABASE_URL) e SUPABASE_SERVICE_ROLE_KEY"
+  );
+}
 
 export const supabaseAdmin = createClient(
   supabaseUrl,
