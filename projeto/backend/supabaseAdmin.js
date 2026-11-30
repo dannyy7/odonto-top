@@ -15,8 +15,15 @@ const supabaseUrl =
   process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-console.log("SUPABASE URL:", supabaseUrl);
-console.log("SERVICE ROLE EXISTE:", !!supabaseServiceRoleKey);
+console.log("URL UTILIZADA PELO BACKEND:", supabaseUrl);
+
+console.log("URL:", supabaseUrl);
+console.log(
+  "CHAVE:",
+  supabaseServiceRoleKey
+    ? `${supabaseServiceRoleKey.substring(0, 8)}...`
+    : "NÃO ENCONTRADA"
+);
 
 if (!supabaseUrl || !supabaseServiceRoleKey) {
   throw new Error(

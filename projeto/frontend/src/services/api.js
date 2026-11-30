@@ -1,4 +1,3 @@
-
 const API = "http://localhost:3001";
 
 async function request(url, options = {}) {

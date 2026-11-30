@@ -19,28 +19,29 @@ function Tratamentos({ idPaciente }) {
   const [editando, setEditando] = useState(null);
 
   const [formulario, setFormulario] = useState({
-    data: "",
-    procedimento: "",
-    valor: "",
-  });
+  data: "",
+  idProcedimento: "",
+  valor: "",
+});
 
   const carregarTratamentos = async () => {
-
-  try {
-
-    const data =
-      await api.listarTratamentos(idPaciente);
-
-    setTratamentos(data);
-
-  } catch (error) {
-
-    console.log(error);
-
+  if (!idPaciente) {
+    setTratamentos([]);
+    return;
   }
 
-};
+  try {
+    const data = await api.listarTratamentos(idPaciente);
 
+    console.log("Tratamentos carregados:", data);
+
+    setTratamentos(data || []);
+
+  } catch (error) {
+    console.error("Erro ao carregar tratamentos:", error);
+    setTratamentos([]);
+  }
+};
   const [procedimentos, setProcedimentos] =
 useState([]);
 
@@ -58,8 +59,8 @@ const carregarProcedimentos = async () => {
 
   setProcedimentos(data);
 };
-
-  useEffect(() => {
+useEffect(() => {
+  if (!idPaciente) return;
 
   carregarPaciente();
   carregarProcedimentos();
@@ -111,10 +112,10 @@ const carregarProcedimentos = async () => {
     setEditando(null);
 
     setFormulario({
-      data: "",
-      procedimento: "",
-      valor: "",
-    });
+  data: "",
+  idProcedimento: "",
+  valor: "",
+});
 
     setModalAberto(true);
   };
